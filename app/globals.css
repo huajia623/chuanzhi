@@ -1,0 +1,1249 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --line: rgba(15, 23, 42, 0.1);
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #7c5cff;
+  --accent-2: #0891b2;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  /* 中文优先，并显式兜底数学符号与 emoji，避免出现方框（tofu） */
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system,
+    BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI Emoji", "Cambria Math",
+    "Noto Sans SC", "Noto Sans Symbols", "Apple Color Emoji", "Noto Color Emoji",
+    system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 数学公式与特殊符号区域的兜底字体 */
+.md-body,
+textarea,
+input {
+  font-family: inherit;
+}
+
+.md-body {
+  font-feature-settings: "kern";
+}
+
+.math-fallback {
+  font-family: "Cambria Math", "Latin Modern Math", "STIX Two Math",
+    "Segoe UI Symbol", "Noto Sans Math", serif;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.35);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.35s ease both;
+}
+
+/* ---------- 首页动效 ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.anim-float {
+  animation: floaty 9s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-fade-in {
+  animation: fade-in 0.45s ease both;
+}
+
+/* 侧边栏从左侧轻轻滑入 */
+@keyframes nav-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-nav-in {
+  animation: nav-slide-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 空状态背景的文字轮播：斜向铺满，缓慢平移 */
+@keyframes bg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-bg-fade {
+  animation: bg-fade 0.9s ease both;
+}
+
+@keyframes bg-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.anim-bg-drift {
+  animation: bg-drift 48s linear infinite;
+}
+
+@keyframes blob-drift {
+  0% {
+    transform: translate(-4%, -2%) scale(1);
+  }
+  50% {
+    transform: translate(4%, 3%) scale(1.08);
+  }
+  100% {
+    transform: translate(-2%, 4%) scale(0.96);
+  }
+}
+.anim-blob {
+  animation: blob-drift 16s ease-in-out infinite;
+}
+
+@keyframes step-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.anim-step {
+  animation: step-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+.anim-caret {
+  animation: caret-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes shimmer-line {
+  from {
+    background-position: -140% 0;
+  }
+  to {
+    background-position: 240% 0;
+  }
+}
+.anim-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 45%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-line 4.2s ease-in-out infinite;
+}
+
+/* 首页转场：合上的手记落地 → 翻开书页 → 右页折成纸飞机飞走 */
+.bookflight {
+  --bf-w: clamp(170px, 27vw, 390px);
+  --bf-h: calc(var(--bf-w) * 1.35);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 1600px;
+  cursor: progress;
+  user-select: none;
+}
+
+.bookflight__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 45%, #fff 0%, rgba(247, 245, 255, 0.98) 30%, rgba(235, 245, 255, 0.97) 62%, rgba(247, 248, 255, 0.99) 100%);
+  opacity: 0;
+  will-change: opacity;
+  animation: bookflight-veil 3.6s ease both;
+}
+
+.bookflight__veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(124, 92, 255, 0.16) 1px, transparent 1.3px),
+    radial-gradient(circle at 12% 18%, rgba(139, 92, 246, 0.10), transparent 26%),
+    radial-gradient(circle at 88% 80%, rgba(34, 211, 238, 0.10), transparent 28%);
+  background-size: 28px 28px, auto, auto;
+  opacity: 0.72;
+}
+
+@keyframes bookflight-veil {
+  0% {
+    opacity: 0;
+  }
+  7%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.bookflight__halo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 45%;
+  width: min(86vw, 960px);
+  aspect-ratio: 1;
+  margin: calc(min(86vw, 960px) / -2) 0 0 calc(min(86vw, 960px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(34, 211, 238, 0.15) 35%, transparent 68%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bookflight-halo 3.6s ease both;
+  pointer-events: none;
+}
+
+@keyframes bookflight-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  70% {
+    opacity: 0.68;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
+/* ---------- 书：先合上落地，再从右侧展开 ---------- */
+.bookflight__scene {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 45%;
+  width: calc(var(--bf-w) * 2);
+  height: var(--bf-h);
+  margin-left: calc(var(--bf-w) * -1);
+  margin-top: calc(var(--bf-h) * -0.5);
+  transform-style: preserve-3d;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bookflight-scene 3.6s linear both;
+}
+
+/* 入场的 0-0.84s 用阻尼弹簧采样：从下方轻轻浮起、略微过冲再回到静止；全程只做 2D 变换 */
+@keyframes bookflight-scene {
+  0.00% { opacity: 0.000; transform: translate3d(-25.00%, 64px, 0) scale(0.8200) rotateZ(-3.2deg); }
+  1.11% { opacity: 0.000; transform: translate3d(-25.00%, 49.07px, 0) scale(0.8620) rotateZ(-2.45deg); }
+  2.22% { opacity: 0.043; transform: translate3d(-25.00%, 34.02px, 0) scale(0.9043) rotateZ(-1.7deg); }
+  3.33% { opacity: 0.206; transform: translate3d(-25.00%, 20.56px, 0) scale(0.9422) rotateZ(-1.03deg); }
+  4.44% { opacity: 0.438; transform: translate3d(-25.00%, 9.62px, 0) scale(0.9729) rotateZ(-0.48deg); }
+  5.56% { opacity: 0.684; transform: translate3d(-25.00%, 1.51px, 0) scale(0.9958) rotateZ(-0.08deg); }
+  6.67% { opacity: 0.888; transform: translate3d(-25.00%, -3.88px, 0) scale(1.0109) rotateZ(0.19deg); }
+  7.78% { opacity: 0.995; transform: translate3d(-25.00%, -6.93px, 0) scale(1.0195) rotateZ(0.35deg); }
+  8.89% { opacity: 1.000; transform: translate3d(-25.00%, -8.12px, 0) scale(1.0228) rotateZ(0.41deg); }
+  10.00% { opacity: 1.000; transform: translate3d(-25.00%, -7.99px, 0) scale(1.0225) rotateZ(0.4deg); }
+  11.11% { opacity: 1.000; transform: translate3d(-25.00%, -7.02px, 0) scale(1.0197) rotateZ(0.35deg); }
+  12.22% { opacity: 1.000; transform: translate3d(-25.00%, -5.62px, 0) scale(1.0158) rotateZ(0.28deg); }
+  13.33% { opacity: 1.000; transform: translate3d(-25.00%, -4.1px, 0) scale(1.0115) rotateZ(0.2deg); }
+  14.44% { opacity: 1.000; transform: translate3d(-25.00%, -2.66px, 0) scale(1.0075) rotateZ(0.13deg); }
+  15.56% { opacity: 1.000; transform: translate3d(-25.00%, -1.44px, 0) scale(1.0041) rotateZ(0.07deg); }
+  16.67% { opacity: 1.000; transform: translate3d(-25.00%, -0.5px, 0) scale(1.0014) rotateZ(0.02deg); }
+  17.78% { opacity: 1.000; transform: translate3d(-25.00%, 0.17px, 0) scale(0.9995) rotateZ(-0.01deg); }
+  18.89% { opacity: 1.000; transform: translate3d(-25.00%, 0.5px, 0) scale(0.9986) rotateZ(-0.03deg); }
+  20.00% { opacity: 1.000; transform: translate3d(-25.00%, 0.45px, 0) scale(0.9987) rotateZ(-0.02deg); }
+  21.11% { opacity: 1.000; transform: translate3d(-25.00%, 0.21px, 0) scale(0.9994) rotateZ(-0.01deg); }
+  22.22% { opacity: 1.000; transform: translate3d(-25.00%, 0.03px, 0) scale(0.9999) rotateZ(0deg); }
+  23.33% { opacity: 1.000; transform: translate3d(-25.00%, 0px, 0) scale(1.0000) rotateZ(0deg); }
+  23.61% { opacity: 1.000; transform: translate3d(-24.98%, 0px, 0) scale(1.0000) rotateZ(0deg); }
+  25.00% { opacity: 1.000; transform: translate3d(-24.43%, -0.14px, 0) scale(1.0008) rotateZ(0deg); }
+  26.39% { opacity: 1.000; transform: translate3d(-23.11%, -0.45px, 0) scale(1.0026) rotateZ(0deg); }
+  27.78% { opacity: 1.000; transform: translate3d(-21.11%, -0.93px, 0) scale(1.0054) rotateZ(0deg); }
+  29.17% { opacity: 1.000; transform: translate3d(-18.57%, -1.54px, 0) scale(1.0090) rotateZ(0deg); }
+  30.56% { opacity: 1.000; transform: translate3d(-15.63%, -2.25px, 0) scale(1.0131) rotateZ(0deg); }
+  31.94% { opacity: 1.000; transform: translate3d(-12.50%, -3px, 0) scale(1.0175) rotateZ(0deg); }
+  33.33% { opacity: 1.000; transform: translate3d(-9.37%, -3.75px, 0) scale(1.0219) rotateZ(0deg); }
+  34.72% { opacity: 1.000; transform: translate3d(-6.43%, -4.46px, 0) scale(1.0260) rotateZ(0deg); }
+  36.11% { opacity: 1.000; transform: translate3d(-3.89%, -5.07px, 0) scale(1.0296) rotateZ(0deg); }
+  37.50% { opacity: 1.000; transform: translate3d(-1.89%, -5.55px, 0) scale(1.0324) rotateZ(0deg); }
+  38.89% { opacity: 1.000; transform: translate3d(-0.57%, -5.86px, 0) scale(1.0342) rotateZ(0deg); }
+  40.56% { opacity: 1.000; transform: translate3d(0%, -6px, 0) scale(1.0350) rotateZ(0deg); }
+  43.33% { opacity: 1.000; transform: translate3d(0%, -6.56px, 0) scale(1.0350) rotateZ(0deg); }
+  46.67% { opacity: 1.000; transform: translate3d(0%, -7.22px, 0) scale(1.0350) rotateZ(0deg); }
+  50.00% { opacity: 1.000; transform: translate3d(0%, -7.89px, 0) scale(1.0350) rotateZ(0deg); }
+  52.78% { opacity: 1.000; transform: translate3d(0%, -8.44px, 0) scale(1.0350) rotateZ(0deg); }
+  55.56% { opacity: 1.000; transform: translate3d(0%, -9px, 0) scale(1.0350) rotateZ(0deg); }
+  58.33% { opacity: 0.926; transform: translate3d(0%, -11px, 0) scale(1.0235) rotateZ(0deg); }
+  61.11% { opacity: 0.741; transform: translate3d(0%, -16px, 0) scale(0.9948) rotateZ(0deg); }
+  63.89% { opacity: 0.500; transform: translate3d(0%, -22.5px, 0) scale(0.9575) rotateZ(0deg); }
+  66.67% { opacity: 0.259; transform: translate3d(0%, -29px, 0) scale(0.9202) rotateZ(0deg); }
+  69.44% { opacity: 0.074; transform: translate3d(0%, -34px, 0) scale(0.8915) rotateZ(0deg); }
+  72.22%,
+  100.00% { opacity: 0.000; transform: translate3d(0%, -36px, 0) scale(0.8800) rotateZ(0deg); }
+}
+
+.bookflight__pages {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  opacity: 0;
+  animation: bookflight-pages 0.56s ease 0.86s both;
+}
+
+@keyframes bookflight-pages {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bookflight__page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  height: 100%;
+  padding: 6.2% 7.2% 5.8%;
+  overflow: hidden;
+  color: #334155;
+  font-size: clamp(10px, 0.98vw, 13.5px);
+  line-height: 1.65;
+}
+
+.bookflight__page--left {
+  border-radius: 18px 0 0 18px;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(139, 92, 246, 0.11), transparent 31%),
+    radial-gradient(circle at 88% 94%, rgba(34, 211, 238, 0.09), transparent 33%),
+    linear-gradient(135deg, #fffefb 0%, #fcf8f0 58%, #f5eddf 100%);
+  box-shadow:
+    inset -16px 0 20px -17px rgba(49, 46, 129, 0.42),
+    inset 0 0 0 1px rgba(120, 113, 108, 0.16),
+    0 32px 58px -20px rgba(49, 46, 129, 0.28);
+}
+
+.bookflight__page--right {
+  border-radius: 0 18px 18px 0;
+  background:
+    radial-gradient(circle at 86% 10%, rgba(34, 211, 238, 0.10), transparent 32%),
+    radial-gradient(circle at 12% 92%, rgba(139, 92, 246, 0.09), transparent 30%),
+    linear-gradient(225deg, #fffefb 0%, #fcf8f0 58%, #f4ead9 100%);
+  box-shadow:
+    inset 16px 0 20px -17px rgba(49, 46, 129, 0.42),
+    inset 0 0 0 1px rgba(120, 113, 108, 0.16),
+    0 32px 58px -20px rgba(49, 46, 129, 0.28);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: bookflight-rightpage 0.68s cubic-bezier(0.42, 0.04, 0.24, 1) 1.68s both;
+}
+
+.bookflight__page-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #8b7b9c;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.bookflight__mark {
+  color: #7c5cff;
+  font-size: 1.35em;
+  letter-spacing: 0;
+}
+
+.bookflight__page-kicker {
+  margin-top: 0.66em;
+  color: #1e1b4b;
+  font-size: clamp(18px, 1.72vw, 25px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+.bookflight__page-kicker em {
+  color: #7c3aed;
+  font-style: normal;
+}
+
+.bookflight__page-rule {
+  width: 42px;
+  height: 2px;
+  margin: 0.78em 0 1.05em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #22d3ee);
+}
+
+.bookflight__notes {
+  display: grid;
+  gap: 0.66em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookflight__notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.62em;
+}
+
+.bookflight__notes li > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25em;
+  height: 2.25em;
+  margin-top: 0.05em;
+  border: 1px solid rgba(124, 92, 255, 0.2);
+  border-radius: 0.55em;
+  background: rgba(124, 92, 255, 0.08);
+  color: #6d28d9;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.bookflight__notes p {
+  margin: 0;
+  color: #475569;
+}
+
+.bookflight__formula {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.62em 0.9em 0.58em;
+  border: 1px solid rgba(124, 92, 255, 0.16);
+  border-radius: 0.8em 0.8em 0.8em 0.22em;
+  background: rgba(124, 92, 255, 0.075);
+  color: #4338ca;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 1.38vw, 20px);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.bookflight__loop {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  margin-top: 0.86em;
+  margin-right: 2.1em;
+  color: #64748b;
+  font-size: 0.78em;
+}
+
+.bookflight__loop span {
+  padding: 0.12em 0.46em;
+  border: 1px solid rgba(8, 145, 178, 0.16);
+  border-radius: 0.45em;
+  background: rgba(34, 211, 238, 0.07);
+  white-space: nowrap;
+}
+
+.bookflight__loop i {
+  color: #a5b4fc;
+  font-style: normal;
+}
+
+.bookflight__page-no {
+  position: absolute;
+  right: 7%;
+  bottom: 4.6%;
+  color: rgba(100, 116, 139, 0.5);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25em;
+  font-style: italic;
+  line-height: 1;
+}
+
+.bookflight__sketch {
+  display: block;
+  width: 82%;
+  max-height: 54%;
+  margin: 0.3em auto 0;
+  color: #7c5cff;
+  opacity: 0.9;
+  transform: rotate(-4deg);
+  overflow: visible;
+}
+
+.bookflight__page-foot {
+  margin: auto 0 0.5em;
+  color: #6d28d9;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 1.08em;
+  letter-spacing: 0.1em;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+@keyframes bookflight-rightpage {
+  0% {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(0deg) rotateZ(0deg) translate(0, 0) scale(1) skewY(0deg);
+  }
+  26% {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(-24deg) rotateZ(-2.5deg) translate(0, -10px) scale(0.98) skewY(-1.5deg);
+  }
+  60% {
+    opacity: 0.94;
+    transform: perspective(1100px) rotateY(-50deg) rotateZ(-12deg) translate(92px, -74px) scale(0.62, 0.68) skewY(-10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(-86deg) rotateZ(-33deg) translate(265px, -186px) scale(0.12, 0.2) skewY(-26deg);
+  }
+}
+
+.bookflight__gutter {
+  position: absolute;
+  z-index: 2;
+  top: 1.5%;
+  bottom: 1.5%;
+  left: 50%;
+  width: 54px;
+  margin-left: -27px;
+  background: linear-gradient(90deg, transparent, rgba(49, 46, 129, 0.12) 44%, rgba(15, 23, 42, 0.27) 50%, rgba(49, 46, 129, 0.12) 56%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: bookflight-pages 0.48s ease 0.9s both;
+}
+
+/* ---------- 硬壳封面与封底 ---------- */
+.bookflight__cover {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: var(--bf-w);
+  height: var(--bf-h);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: bookflight-cover 1.05s cubic-bezier(0.45, 0.06, 0.25, 1) 0.8s both;
+}
+
+@keyframes bookflight-cover {
+  0% {
+    transform: rotateY(0deg);
+  }
+  55%,
+  100% {
+    transform: rotateY(-176deg);
+  }
+}
+
+.bookflight__cover-front,
+.bookflight__cover-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.bookflight__cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10% 11% 7.5% 15%;
+  border-radius: 5px 18px 18px 5px;
+  background:
+    radial-gradient(circle at 82% 12%, rgba(103, 232, 249, 0.34), transparent 27%),
+    radial-gradient(circle at 8% 90%, rgba(167, 139, 250, 0.38), transparent 34%),
+    linear-gradient(145deg, #1e1b4b 0%, #312e81 38%, #4c1d95 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 18px 0 24px -15px rgba(2, 6, 23, 0.65),
+    inset 0 0 90px rgba(15, 23, 42, 0.25),
+    30px 38px 62px -20px rgba(49, 46, 129, 0.5);
+}
+
+.bookflight__cover-front::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 15px;
+  background: linear-gradient(90deg, rgba(2, 6, 23, 0.55), rgba(255, 255, 255, 0.16) 46%, rgba(2, 6, 23, 0.26));
+}
+
+.bookflight__cover-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, transparent 32%, rgba(255, 255, 255, 0.13) 43%, transparent 53%);
+  pointer-events: none;
+}
+
+.bookflight__cover-kicker {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin: 0 0 0 0.1em;
+  color: rgba(224, 231, 255, 0.68);
+  font-size: clamp(8px, 0.7vw, 10px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+
+.bookflight__cover-logo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4.4vw, 62px);
+  aspect-ratio: 1;
+  margin-top: clamp(18px, 8%, 40px);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #7dd3fc 0%, #a78bfa 100%);
+  box-shadow: 0 12px 28px rgba(34, 211, 238, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #1e1b4b;
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 800;
+}
+
+.bookflight__cover-title {
+  position: relative;
+  z-index: 1;
+  margin: clamp(10px, 5%, 22px) 0 0;
+  color: #fff;
+  font-size: clamp(32px, 3vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  text-indent: 0.12em;
+  text-shadow: 0 4px 24px rgba(34, 211, 238, 0.28);
+}
+
+.bookflight__cover-sub {
+  position: relative;
+  z-index: 1;
+  margin: clamp(8px, 4%, 16px) 0 0;
+  color: rgba(237, 233, 254, 0.86);
+  font-size: clamp(11px, 1.03vw, 15px);
+  letter-spacing: 0.09em;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.bookflight__cover-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0.62em;
+  margin-top: auto;
+  padding-top: 0.86em;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(224, 231, 255, 0.64);
+  font-size: clamp(9px, 0.8vw, 11px);
+  letter-spacing: 0.08em;
+}
+
+.bookflight__cover-foot i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(103, 232, 249, 0.85);
+}
+
+.bookflight__cover-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  border-radius: 18px 5px 5px 18px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(124, 92, 255, 0.16), transparent 35%),
+    radial-gradient(circle at 82% 84%, rgba(34, 211, 238, 0.14), transparent 35%),
+    linear-gradient(160deg, #f4e9ff 0%, #e9f5ff 56%, #f8f1e4 100%);
+  color: #312e81;
+  transform: rotateY(180deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(124, 58, 237, 0.16),
+    inset 0 0 70px rgba(124, 58, 237, 0.08),
+    -26px 32px 60px -22px rgba(49, 46, 129, 0.28);
+  text-align: center;
+}
+
+.bookflight__cover-star {
+  color: #7c3aed;
+  font-size: clamp(22px, 2.1vw, 32px);
+  line-height: 1;
+}
+
+.bookflight__cover-back p {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: clamp(16px, 1.55vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.65;
+}
+
+.bookflight__cover-back small {
+  color: rgba(67, 56, 202, 0.62);
+  font-size: clamp(9px, 0.78vw, 11px);
+  letter-spacing: 0.16em;
+}
+
+/* ---------- 纸飞机：从右页折出，悬停一下后飞向右上角 ---------- */
+.bookflight__plane {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 44%;
+  width: clamp(270px, 34vw, 540px);
+  aspect-ratio: 600 / 420;
+  margin-left: calc(clamp(270px, 34vw, 540px) * -0.5);
+  margin-top: calc(clamp(270px, 34vw, 540px) * -0.35);
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+  animation: bookflight-flight 3.6s linear both;
+}
+
+.bookflight__plane-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  animation: bookflight-pose 3.6s linear both;
+}
+
+.bookflight__plane-shadow {
+  position: absolute;
+  z-index: 0;
+  left: 2%;
+  top: 59%;
+  width: 96%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(67, 56, 202, 0.3) 0%, rgba(67, 56, 202, 0.11) 42%, transparent 72%);
+  pointer-events: none;
+}
+
+.bookflight__plane-body svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 只动画 transform，整条轨迹由一段二次贝塞尔曲线采样成 40 个小步，线性插值后没有停顿感 */
+@keyframes bookflight-flight {
+  0%,
+  45% {
+    transform: translate3d(-18px, 24px, 0);
+  }
+  50% {
+    transform: translate3d(-13px, 17px, 0);
+  }
+  54% {
+    transform: translate3d(-6px, 9px, 0);
+  }
+  57% {
+    transform: translate3d(2px, 2px, 0);
+  }
+  60.00% { transform: translate3d(18px, -8px, 0); }
+  61.00% { transform: translate3d(calc(18px + 0.98vmin), calc(-8px - 0.21vmin), 0); }
+  62.00% { transform: translate3d(calc(18px + 2.28vmin), calc(-8px - 0.50vmin), 0); }
+  63.00% { transform: translate3d(calc(18px + 3.74vmin), calc(-8px - 0.86vmin), 0); }
+  64.00% { transform: translate3d(calc(18px + 5.32vmin), calc(-8px - 1.27vmin), 0); }
+  65.00% { transform: translate3d(calc(18px + 6.99vmin), calc(-8px - 1.75vmin), 0); }
+  66.00% { transform: translate3d(calc(18px + 8.73vmin), calc(-8px - 2.29vmin), 0); }
+  67.00% { transform: translate3d(calc(18px + 10.55vmin), calc(-8px - 2.89vmin), 0); }
+  68.00% { transform: translate3d(calc(18px + 12.43vmin), calc(-8px - 3.55vmin), 0); }
+  69.00% { transform: translate3d(calc(18px + 14.37vmin), calc(-8px - 4.28vmin), 0); }
+  70.00% { transform: translate3d(calc(18px + 16.35vmin), calc(-8px - 5.08vmin), 0); }
+  71.00% { transform: translate3d(calc(18px + 18.39vmin), calc(-8px - 5.95vmin), 0); }
+  72.00% { transform: translate3d(calc(18px + 20.47vmin), calc(-8px - 6.90vmin), 0); }
+  73.00% { transform: translate3d(calc(18px + 22.59vmin), calc(-8px - 7.92vmin), 0); }
+  74.00% { transform: translate3d(calc(18px + 24.76vmin), calc(-8px - 9.01vmin), 0); }
+  75.00% { transform: translate3d(calc(18px + 26.96vmin), calc(-8px - 10.19vmin), 0); }
+  76.00% { transform: translate3d(calc(18px + 29.20vmin), calc(-8px - 11.44vmin), 0); }
+  77.00% { transform: translate3d(calc(18px + 31.48vmin), calc(-8px - 12.78vmin), 0); }
+  78.00% { transform: translate3d(calc(18px + 33.79vmin), calc(-8px - 14.21vmin), 0); }
+  79.00% { transform: translate3d(calc(18px + 36.14vmin), calc(-8px - 15.71vmin), 0); }
+  80.00% { transform: translate3d(calc(18px + 38.51vmin), calc(-8px - 17.31vmin), 0); }
+  81.00% { transform: translate3d(calc(18px + 40.92vmin), calc(-8px - 19.00vmin), 0); }
+  82.00% { transform: translate3d(calc(18px + 43.37vmin), calc(-8px - 20.77vmin), 0); }
+  83.00% { transform: translate3d(calc(18px + 45.84vmin), calc(-8px - 22.64vmin), 0); }
+  84.00% { transform: translate3d(calc(18px + 48.34vmin), calc(-8px - 24.60vmin), 0); }
+  85.00% { transform: translate3d(calc(18px + 50.87vmin), calc(-8px - 26.66vmin), 0); }
+  86.00% { transform: translate3d(calc(18px + 53.43vmin), calc(-8px - 28.82vmin), 0); }
+  87.00% { transform: translate3d(calc(18px + 56.01vmin), calc(-8px - 31.07vmin), 0); }
+  88.00% { transform: translate3d(calc(18px + 58.63vmin), calc(-8px - 33.43vmin), 0); }
+  89.00% { transform: translate3d(calc(18px + 61.27vmin), calc(-8px - 35.88vmin), 0); }
+  90.00% { transform: translate3d(calc(18px + 63.93vmin), calc(-8px - 38.44vmin), 0); }
+  91.00% { transform: translate3d(calc(18px + 66.63vmin), calc(-8px - 41.11vmin), 0); }
+  92.00% { transform: translate3d(calc(18px + 69.35vmin), calc(-8px - 43.88vmin), 0); }
+  93.00% { transform: translate3d(calc(18px + 72.09vmin), calc(-8px - 46.75vmin), 0); }
+  94.00% { transform: translate3d(calc(18px + 74.86vmin), calc(-8px - 49.74vmin), 0); }
+  95.00% { transform: translate3d(calc(18px + 77.66vmin), calc(-8px - 52.83vmin), 0); }
+  96.00% { transform: translate3d(calc(18px + 80.48vmin), calc(-8px - 56.04vmin), 0); }
+  97.00% { transform: translate3d(calc(18px + 83.32vmin), calc(-8px - 59.36vmin), 0); }
+  98.00% { transform: translate3d(calc(18px + 86.19vmin), calc(-8px - 62.79vmin), 0); }
+  99.00% { transform: translate3d(calc(18px + 89.08vmin), calc(-8px - 66.34vmin), 0); }
+  100.00% { transform: translate3d(calc(18px + 92.00vmin), calc(-8px - 70.00vmin), 0); }
+}
+
+/* 机身姿态单独做：淡入、轻微回弹、迎风抬头；只走 transform/opacity */
+@keyframes bookflight-pose {
+  0%,
+  53% {
+    opacity: 0;
+    transform: rotate(6deg) scale(0.18);
+  }
+  55.5% {
+    opacity: 0.6;
+    transform: rotate(9deg) scale(0.66);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(12deg) scale(1.05);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(14deg) scale(1);
+  }
+  63% {
+    transform: rotate(13deg) scale(1.012);
+  }
+  66% {
+    transform: rotate(10deg) scale(1.025);
+  }
+  70% {
+    transform: rotate(4.5deg) scale(1.035);
+  }
+  75% {
+    transform: rotate(-2.5deg) scale(1.04);
+  }
+  80% {
+    transform: rotate(-8.5deg) scale(1.04);
+  }
+  85% {
+    transform: rotate(-14.5deg) scale(1.025);
+  }
+  90% {
+    transform: rotate(-18.5deg) scale(1.01);
+  }
+  95% {
+    opacity: 1;
+    transform: rotate(-22deg) scale(0.97);
+  }
+  98% {
+    opacity: 0.78;
+    transform: rotate(-24deg) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-26deg) scale(0.86);
+  }
+}
+
+.bookflight__trail {
+  opacity: 0;
+  animation: bookflight-trail 1.12s ease-out 2.15s both;
+}
+
+@keyframes bookflight-trail {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 转场下方的提示文字 ---------- */
+.bookflight__caption {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(30px, 7.5vh, 92px);
+  width: min(88vw, 640px);
+  margin-left: max(-44vw, -320px);
+  text-align: center;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bookflight-caption 3.6s ease both;
+  pointer-events: none;
+}
+
+.bookflight__title {
+  margin: 0;
+  color: #312e81;
+  font-size: clamp(14px, 1.25vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.bookflight__subtitle {
+  margin: 0.55em 0 0;
+  color: rgba(109, 40, 217, 0.66);
+  font-size: clamp(11px, 0.9vw, 13px);
+  letter-spacing: 0.08em;
+}
+
+@keyframes bookflight-caption {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  12%,
+  74% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bookflight {
+    --bf-w: clamp(150px, 27vw, 220px);
+  }
+  .bookflight__notes li:nth-child(2),
+  .bookflight__loop {
+    display: none;
+  }
+  .bookflight__cover-foot {
+    letter-spacing: 0.02em;
+    gap: 0.3em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-float,
+  .anim-blob,
+  .anim-step,
+  .anim-caret,
+  .bookflight,
+  .bookflight *,
+  .anim-nav-in {
+    animation: none !important;
+  }
+  .md-body > * {
+    animation: none !important;
+  }
+}
+
+/* 打印错题本：隐藏导航与操作按钮，去掉滚动容器限制 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .h-dvh {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .overflow-y-auto {
+    overflow: visible !important;
+  }
+  .anim-fade-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.dot {
+  animation: breath 1.1s infinite;
+}
+
+/* Markdown 正文样式 */
+.md-body {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #334155;
+  word-break: break-word;
+}
+
+/* 流式生成时，新出现的段落/列表逐块淡入，像在纸上逐行书写 */
+@keyframes text-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.md-body > * {
+  animation: text-in 0.34s ease both;
+}
+.md-body > * + * {
+  margin-top: 0.85em;
+}
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.45;
+}
+.md-body h1 {
+  font-size: 1.32rem;
+}
+.md-body h2 {
+  font-size: 1.14rem;
+  margin-top: 1.35em;
+}
+.md-body h3 {
+  font-size: 1.02rem;
+  margin-top: 1.15em;
+}
+.md-body p {
+  margin: 0;
+}
+.md-body ul,
+.md-body ol {
+  padding-left: 1.35em;
+}
+.md-body ul {
+  list-style: disc;
+}
+.md-body ol {
+  list-style: decimal;
+}
+.md-body li + li {
+  margin-top: 0.3em;
+}
+.md-body li::marker {
+  color: var(--accent-2);
+}
+.md-body strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+.md-body a {
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.md-body blockquote {
+  border-left: 2px solid var(--accent);
+  background: rgba(124, 92, 255, 0.07);
+  padding: 0.6em 0.9em;
+  border-radius: 0 8px 8px 0;
+  color: #475569;
+}
+.md-body blockquote p {
+  margin: 0;
+}
+.md-body code {
+  font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+  font-size: 0.88em;
+  background: rgba(15, 23, 42, 0.06);
+  color: #6d28d9;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+}
+.md-body pre {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  overflow: auto;
+}
+.md-body pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.86em;
+  line-height: 1.7;
+}
+.md-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  color: #1e293b;
+}
+.md-body th,
+.md-body td {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  text-align: left;
+  color: #334155;
+}
+.md-body th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.md-body hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* KaTeX 公式排版：行内略放大、块级居中可横向滚动 */
+.md-body .katex {
+  font-size: 1.04em;
+}
+
+.md-body .katex-display {
+  margin: 0.6em 0;
+  padding: 0.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.md-body .katex-display::-webkit-scrollbar {
+  height: 4px;
+}
+
+.md-body .katex-display::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+.md-body .katex-error {
+  color: #e11d48;
+}
+
+/* AI老师：只保留居中的对话框，背景用静态柔光与点阵 */
+.ai-teacher-bg {
+  background-color: #f4f3ff;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(139, 92, 246, 0.22), transparent 34%),
+    radial-gradient(circle at 86% 82%, rgba(34, 211, 238, 0.2), transparent 36%),
+    radial-gradient(rgba(124, 92, 255, 0.16) 1px, transparent 1.2px);
+  background-size: auto, auto, 26px 26px;
+}
